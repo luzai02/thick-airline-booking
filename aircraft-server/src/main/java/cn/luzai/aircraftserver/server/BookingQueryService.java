@@ -36,36 +36,42 @@ public class BookingQueryService {
     /**
      * 查询用户的订单列表（半年内）
      */
-    public List<BookingListResponse> queryUserBookings(BookingQueryRequest request) {
-        log.info("查询用户订单，phone={}, idNumber={}, status={}",
-                request.getPhone(), request.getIdNumber(), request.getStatus());
-
+    /**
+     * 查询用户的订单列表
+     * 改动点：增加了 source 参数。如果传入了 source，就只查那一个库；否则（瘦客户端模式）才循环查所有库。
+     */
+    public List<BookingListResponse> queryUserBookings(BookingQueryRequest request, String source) {
+        // ... (保留原有的校验逻辑)
         if ((request.getPhone() == null || request.getPhone().isEmpty()) &&
                 (request.getIdNumber() == null || request.getIdNumber().isEmpty())) {
             throw new BusinessException("手机号和证件号至少提供一个");
         }
 
-        // 查询最近6个月的订单
         LocalDateTime startTime = LocalDateTime.now().minusMonths(6);
-
-        // 需要查询所有3个业务库的订单
         List<BookingListResponse> allBookings = new ArrayList<>();
 
-        // 遍历3个业务库
-        for (String dataSource : List.of("airline-a", "airline-b", "airline-c")) {
+        // 核心改动：确定要查询的数据源列表
+        List<String> dataSources;
+        if (source != null && !source.isEmpty()) {
+            // 胖客户端模式：只查指定的一个库
+            dataSources = List.of(source);
+        } else {
+            // 瘦客户端模式：后端循环查所有库
+            dataSources = List.of("airline-a", "airline-b", "airline-c");
+        }
+
+        // 遍历需要查询的数据源
+        for (String dataSource : dataSources) {
             try {
                 DataSourceContextHolder.setDataSource(dataSource);
-                log.debug("查询数据源: {}", dataSource);
-
+                // ... (保留原有的查询代码)
                 List<BookingListResponse> bookings = bookingMapper.findUserBookings(
                         request.getPhone(),
                         request.getIdNumber(),
                         request.getStatus(),
                         startTime
                 );
-
                 allBookings.addAll(bookings);
-
             } catch (Exception e) {
                 log.error("查询数据源 {} 失败", dataSource, e);
             } finally {
@@ -73,16 +79,14 @@ public class BookingQueryService {
             }
         }
 
-        // 补充航司名称和机场名称
+        // ... (保留原有的 enrichBookingInfo 和 enrichPassengerNames 逻辑)
         enrichBookingInfo(allBookings);
-
-        // 补充乘客姓名列表
         enrichPassengerNames(allBookings);
 
-        // 按订单时间倒序排序
+        // 注意：胖客户端模式下，这里的排序其实只排了单个库的结果，
+        // 真正的全量排序将移交给前端 JS 完成，符合实验要求。
         allBookings.sort((a, b) -> b.getBookingTime().compareTo(a.getBookingTime()));
 
-        log.info("查询到 {} 个订单", allBookings.size());
         return allBookings;
     }
 

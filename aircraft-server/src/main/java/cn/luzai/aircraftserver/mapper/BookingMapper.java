@@ -67,4 +67,6 @@ public interface BookingMapper {
             @Param("cancelReason") String cancelReason,
             @Param("cancelTime") LocalDateTime cancelTime
     );
+
+    void updateById(Booking booking);
 }

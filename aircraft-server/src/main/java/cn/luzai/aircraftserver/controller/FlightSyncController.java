@@ -20,13 +20,20 @@ public class FlightSyncController {
     private final FlightSyncService flightSyncService;
 
     /**
-     * 获取全量航班数据（按日期）
+     * 胖客户端专用接口：获取全量航班数据
+     * URL: /api/flights/sync/full-data
      */
     @GetMapping("/full-data")
     public ResponseEntity<List<FlightSearchResponse>> getFullFlightData(
-            @RequestParam(required = false) LocalDate date) {
-        // 若不指定日期则返回当日数据
-        LocalDate flightDate = date != null ? date : LocalDate.now();
+            @RequestParam(required = false) String date) { // 前端传的是字符串
+
+        LocalDate flightDate;
+        if (date != null && !date.isEmpty()) {
+            flightDate = LocalDate.parse(date);
+        } else {
+            flightDate = LocalDate.now();
+        }
+
         List<FlightSearchResponse> allFlights = flightSyncService.getAllFlightsByDate(flightDate);
         return ResponseEntity.ok(allFlights);
     }

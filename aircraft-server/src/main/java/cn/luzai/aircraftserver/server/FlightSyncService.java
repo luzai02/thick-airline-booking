@@ -1,33 +1,33 @@
-// FlightSyncService.java
 package cn.luzai.aircraftserver.server;
 
 import cn.luzai.aircraftpojo.dto.response.FlightSearchResponse;
 import cn.luzai.aircraftserver.annotation.TargetDataSource;
 import cn.luzai.aircraftserver.mapper.FlightInstanceMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j; // 1. 导入
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@Slf4j // 2. 注解
 @Service
 @RequiredArgsConstructor
 public class FlightSyncService {
 
     private final FlightInstanceMapper flightInstanceMapper;
 
-    /**
-     * 获取指定日期的全量航班数据（不带筛选条件）
-     */
     @TargetDataSource("meta")
     public List<FlightSearchResponse> getAllFlightsByDate(LocalDate flightDate) {
-        // 传递空值绕过原有筛选条件，获取全量数据
+        // 3. 打印日志
+        log.info("正在查询数据库(Meta)获取 {} 的全量航班...", flightDate);
+
         return flightInstanceMapper.searchFlights(
-                null,       // 不限制出发地
-                null,       // 不限制目的地
-                flightDate, // 按日期筛选
-                1,          // 最小乘客数（避免过滤）
-                null        // 不指定排序
+                null,
+                null,
+                flightDate,
+                1,
+                null
         );
     }
 }

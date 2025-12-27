@@ -46,11 +46,24 @@
         INNER JOIN airport ap1 ON fi.depart_airport = ap1.airport_code
         INNER JOIN airport ap2 ON fi.arrival_airport = ap2.airport_code
         INNER JOIN aircraft_type act ON fi.aircraft_code = act.aircraft_code
-        WHERE fi.depart_airport = #{departAirport}
-        AND fi.arrival_airport = #{arrivalAirport}
-        AND fi.flight_date = #{flightDate}
-        AND fi.available_seats &gt;= #{passengerCount}
-        AND fi.status = 'AVAILABLE'
+        <where>
+            <if test="departAirport != null and departAirport != ''">
+                AND fi.depart_airport = #{departAirport}
+            </if>
+            <if test="arrivalAirport != null and arrivalAirport != ''">
+                AND fi.arrival_airport = #{arrivalAirport}
+            </if>
+
+            <if test="flightDate != null">
+                AND fi.flight_date = #{flightDate}
+            </if>
+
+            <if test="passengerCount != null">
+                AND fi.available_seats &gt;= #{passengerCount}
+            </if>
+
+            AND fi.status = 'AVAILABLE'
+        </where>
 
         <!-- 动态排序 -->
         <choose>

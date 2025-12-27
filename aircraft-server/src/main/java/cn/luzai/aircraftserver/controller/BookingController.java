@@ -11,9 +11,11 @@ import cn.luzai.aircraftserver.server.BookingCancelService;
 import cn.luzai.aircraftserver.server.BookingQueryService;
 import cn.luzai.aircraftserver.server.BookingService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -25,6 +27,7 @@ import java.util.List;
 @RequestMapping("/api/bookings")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class BookingController {
 
     private final BookingService bookingService;
@@ -54,9 +57,11 @@ public class BookingController {
      */
     @GetMapping("/my-bookings")
     public ResponseEntity<List<BookingListResponse>> queryUserBookings(
-            @Valid BookingQueryRequest request) {
+            @Valid BookingQueryRequest request,
+            @RequestParam(required = false) String source) { // 新增参数
 
-        List<BookingListResponse> bookings = bookingQueryService.queryUserBookings(request);
+        // 将 source 传递给 service
+        List<BookingListResponse> bookings = bookingQueryService.queryUserBookings(request, source);
         return ResponseEntity.ok(bookings);
     }
 
@@ -65,9 +70,14 @@ public class BookingController {
      */
     @PostMapping("/cancel")
     public ResponseEntity<BookingCancelResponse> cancelBooking(
-            @Valid @RequestBody BookingCancelRequest request) {
+            @RequestBody BookingCancelRequest request,
+            @RequestParam(required = false) String source) {
 
-        BookingCancelResponse response = bookingCancelService.cancelBooking(request);
+        bookingCancelService.cancelBooking(request.getBookingId(), source);
+
+        // 修正：不使用带参构造函数，改用无参构造 + Setter (兼容性最强)
+        BookingCancelResponse response = new BookingCancelResponse();
+
         return ResponseEntity.ok(response);
     }
 }

@@ -137,4 +137,12 @@
           AND status IN ('HOLD', 'CONFIRMED')
     </update>
 
+
+    <update id="updateById">
+        UPDATE booking
+        SET status = 'CANCELLED'
+        WHERE booking_id = #{bookingId}
+          AND status IN ('HOLD', 'CONFIRMED')
+    </update>
+
 </mapper>
